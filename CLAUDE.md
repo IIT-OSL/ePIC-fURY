@@ -54,7 +54,16 @@ independently with Isaac Lab + RSL-RL. Research novelty does not matter for this
   plus `DISPLAY=:2 xfwm4 --compositor=off` (window manager), then run Isaac Sim with `DISPLAY=:2`. Each in its own tmux window.
   **Do not train with the GUI** (a paused sim freezes training; see NOTES.md). To watch training, use the separate viewer
   `tools/watch_ckpt.py` (plays the newest checkpoint; closing it does not affect training). Xfce/MATE X11 sessions are installed as an alternative.
-- unitree_mujoco / deploy build path: TBD (Sprint 3)
+- Deploy (Sprint 3, details + FSM + remote bindings: experiments/deploy_notes.md). **The controller runs on the Go2's onboard
+  computer** (aarch64 Jetson, Ubuntu 20.04 assumed), decided 2026-11-30. Policy: seed 44 `model_2999` in `deploy/go2/policy/`.
+  - Controller = unitree_rl_lab `deploy/` sources (unchanged) built by `deploy/go2/CMakeLists.txt`; our only code change is
+    `deploy/go2/include/FSM/State_RLBase.h` (shadows upstream, adds per-step CSV log to `logs/`), config `deploy/go2/config/config.yaml`.
+  - x86 (sim): `bash scripts/setup_deploy.sh` -> `deploy/go2/build/{go2_ctrl,go2_golden,go2_sim_monitor}`, unitree_sdk2 in /usr/local,
+    unitree_mujoco `external/unitree_mujoco/simulate/build/unitree_mujoco` (MuJoCo 3.3.6 in `external/mujoco-3.3.6`).
+  - Robot (aarch64): `bash scripts/build_robot_bundle.sh` -> `dist/go2_robot_bundle_aarch64.tar.gz` (arm64 Ubuntu 20.04 docker build,
+    onnxruntime from `external/onnxruntime-linux-aarch64-1.22.0`). Robot steps: `deploy/go2/README_ROBOT.md`. Sheets: `slides/wso2_sheets.pdf`.
+  - Checks: `tools/check_deploy_cfg.py` (rows 1-5), `tools/golden_record.py` + `tools/golden_compare.py` (row 6),
+    `tools/sim2sim.py` + `tools/sim2sim_analyze.py` (row 7; virtual gamepad, flat scene, everything on `lo`). Never use a non-`lo` interface.
 
 ## Layout
 

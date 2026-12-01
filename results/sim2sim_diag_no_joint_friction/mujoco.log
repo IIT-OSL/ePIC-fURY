@@ -1,0 +1,5 @@
+WARNING: Glycin running without sandbox.
+MuJoCo version 3.3.6
+Mujoco data is prepared
+1796058057.626637 [0] unitree_mu: selected interface "lo" is not multicast-capable: disabling multicast
+Using unitree_go DDS IDL for robot go2

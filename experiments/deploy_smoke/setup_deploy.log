@@ -1,0 +1,59 @@
+OS: Ubuntu 26.04 LTS   repo: /home/root-daham/ePICfURY/ePIC-fURY
+
+=== 1. apt packages ===
+all installed
+cmake 4.2.3, g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+
+=== 2. clones at pinned commits ===
+unitree_rl_lab @ 4960b84
+unitree_sdk2 @ b7fec60
+unitree_mujoco @ 1eb6642
+
+=== 3. unitree_sdk2 -> /usr/local ===
+already installed in /usr/local
+
+=== 4. go2_ctrl (deploy/go2) ===
+CMake Warning (dev) at CMakeLists.txt:29 (find_package):
+  Policy CMP0167 is not set: The FindBoost module is removed.  Run "cmake
+  --help-policy CMP0167" for policy details.  Use the cmake_policy command to
+  set the policy and suppress this warning.
+
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+-- program_options: /usr/lib/x86_64-linux-gnu/libboost_program_options.a  yaml-cpp: /usr/lib/x86_64-linux-gnu/libyaml-cpp.a
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/root-daham/ePICfURY/ePIC-fURY/deploy/go2/build
+[ 50%] Built target go2_controller_lib
+[100%] Built target go2_ctrl
+
+=== 5. MuJoCo 3.3.6 + unitree_mujoco ===
+Release mode
+CMake Warning (dev) at CMakeLists.txt:14 (find_package):
+  Policy CMP0167 is not set: The FindBoost module is removed.  Run "cmake
+  --help-policy CMP0167" for policy details.  Use the cmake_policy command to
+  set the policy and suppress this warning.
+
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/root-daham/ePICfURY/ePIC-fURY/external/unitree_mujoco/simulate/build
+[ 27%] Built target jstest
+[100%] Built target unitree_mujoco
+
+=== 6. checks ===
+params/deploy.yaml: OK
+exported/policy.onnx: OK
+Version: 1.0.0.1
+
+ALL OK
+  controller : /home/root-daham/ePICfURY/ePIC-fURY/deploy/go2/build/go2_ctrl
+  config     : /home/root-daham/ePICfURY/ePIC-fURY/deploy/go2/config/config.yaml
+  policy     : /home/root-daham/ePICfURY/ePIC-fURY/deploy/go2/policy  (seed 44, model_2999)
+  simulator  : /home/root-daham/ePICfURY/ePIC-fURY/external/unitree_mujoco/simulate/build/unitree_mujoco
+
+Sim-to-sim (loopback, no robot):
+  cd /home/root-daham/ePICfURY/ePIC-fURY/external/unitree_mujoco/simulate/build && ./unitree_mujoco -r go2 -s scene.xml -i 0 -n lo
+  cd /home/root-daham/ePICfURY/ePIC-fURY/deploy/go2/build && ./go2_ctrl --network lo
+Real robot: Daham only, on site, see experiments/deploy_notes.md.

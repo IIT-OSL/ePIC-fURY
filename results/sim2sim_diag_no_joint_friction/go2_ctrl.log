@@ -1,0 +1,16 @@
+1796058060.930147 [0]   go2_ctrl: selected interface "lo" is not multicast-capable: disabling multicast
+ --- Unitree Robotics --- 
+     Go2 Controller 
+[2026-11-30 22:31:01.232] [info] Waiting for connection to robot...
+[2026-11-30 22:31:01.432] [info] Connected to robot.
+[2026-11-30 22:31:01.433] [info] Initializing State_Passive ...
+[2026-11-30 22:31:01.433] [info] Initializing State_FixStand ...
+[2026-11-30 22:31:01.433] [info] Initializing State_Velocity ...
+[2026-11-30 22:31:01.433] [info] Policy directory: /home/root-daham/ePICfURY/ePIC-fURY/deploy/go2/policy
+[2026-11-30 22:31:01.445] [info] FSM: Start Passive
+Press [L2 + A] to enter FixStand mode.
+And then press [Start] to start controlling the robot.
+[2026-11-30 22:31:07.228] [info] FSM: Change state from Passive to FixStand
+[2026-11-30 22:31:11.628] [info] FSM: Change state from FixStand to Velocity
+[2026-11-30 22:31:11.629] [info] CSV log: /home/root-daham/ePICfURY/ePIC-fURY/deploy/go2/logs/go2_ctrl_20261130-223111.csv
+[2026-11-30 22:32:40.230] [info] FSM: Change state from Velocity to Passive

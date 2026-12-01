@@ -1,0 +1,2 @@
+tools/sim2sim.py --out results/sim2sim_diag_no_joint_friction --mj_joint damping=0 armature=0 frictionloss=0
+# scene: /home/root-daham/ePICfURY/ePIC-fURY/deploy/sim2sim/mjcf/scene_flat_variant.xml

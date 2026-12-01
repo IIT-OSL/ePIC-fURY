@@ -1,0 +1,2 @@
+tools/sim2sim.py --out results/sim2sim
+# scene: /home/root-daham/ePICfURY/ePIC-fURY/deploy/sim2sim/mjcf/scene_flat.xml

@@ -1,0 +1,2 @@
+steps,period_mean_ms,period_std_ms,period_p01_ms,period_p50_ms,period_p99_ms,period_max_ms,n_over_25ms,n_over_40ms,n_under_15ms,compute_mean_ms,compute_max_ms,rate_hz
+4431,20.0000,0.0600,19.9817,20.0000,20.0184,21.9125,0,0,0,0.0244,0.1994,50.0001

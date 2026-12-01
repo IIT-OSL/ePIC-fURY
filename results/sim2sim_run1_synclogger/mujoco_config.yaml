@@ -1,0 +1,13 @@
+# ePIC fURY sim-to-sim config for unitree_mujoco (written by tools/sim2sim.py; upstream: external/unitree_mujoco/simulate/config.yaml)
+# Differences from upstream: domain_id 0 (go2_ctrl uses 0), use_joystick 1 with our virtual gamepad, flat scene, no scene printout.
+robot: "go2"
+robot_scene: "/home/root-daham/ePICfURY/ePIC-fURY/deploy/sim2sim/mjcf/scene_flat.xml"
+domain_id: 0
+interface: "lo"
+idl_type: -1
+use_joystick: 1
+joystick_type: "xbox"
+joystick_device: "/dev/input/js1"
+joystick_bits: 16
+print_scene_information: 0
+enable_elastic_band: 0

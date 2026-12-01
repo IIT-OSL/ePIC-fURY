@@ -16,14 +16,14 @@ The goal of this phase is to show that a Go2 walking policy can be **trained, ev
 4. Prepare sim-to-real: verify joint order, action and observation scaling, control rate and policy inputs; sim-to-sim in MuJoCo.
 5. Test on the real Go2 at WSO2.
 
-## Status (27 Nov 2026)
+## Status (30 Nov 2026)
 
 | Sprint | Dates | Content | Status |
 | --- | --- | --- | --- |
 | 0 | 19–20 Nov | Environment setup, version record, project rules | done |
 | 1 | 19–22 Nov | Built-in Isaac Lab Go2 flat baseline, 3 seeds, curves, playback | done: final reward 33.87 ± 0.49, episode length 996.9 ± 5.4 / 1000 |
-| 2 | 23–29 Nov | Own deployable policy in unitree_rl_lab: install, input audit, 4 training runs, eval, video | in progress: install, audit, 4 training runs (final reward 30.39 ± 0.16, repeat run bit-identical) and eval done (0 falls on all 7 conditions, velocity RMSE ≤ 0.08 m/s); seed 44 chosen for deployment, policy exported, video clips recorded; Medium material next |
-| 3 | 30 Nov – 6 Dec | Sim-to-real checklist, golden test, MuJoCo sim-to-sim, WSO2 robot test (3 Dec, backup 8 Dec) | not started |
+| 2 | 23–29 Nov | Own deployable policy in unitree_rl_lab: install, input audit, 4 training runs, eval, video | done: final reward 30.39 ± 0.16 (repeat run bit-identical), 0 falls on all 7 eval conditions, velocity RMSE ≤ 0.08 m/s; seed 44 chosen and exported; clips and Medium material |
+| 3 | 30 Nov – 6 Dec | Sim-to-real checklist, golden test, MuJoCo sim-to-sim, WSO2 robot test (3 Dec, backup 8 Dec) | in progress: deploy controller built (x86 + aarch64 robot bundle), checklist rows 1–5 PASS, golden test PASS (2.7e-6), sim-to-sim PASS (no fall, 50 Hz; ~25 % slower than commanded in MuJoCo), per-step CSV logging, WSO2 sheets; robot test next ([deploy notes](experiments/deploy_notes.md)) |
 | 4 | 7–15 Dec | Fixes, second robot session, results, report, Medium tutorial, presentation | not started |
 
 ## Software

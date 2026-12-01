@@ -145,3 +145,85 @@ One entry per problem. Newest at the bottom.
   and the reset writes in place into buffers created during inference mode.
 - Fix: run `env.reset()` inside `torch.inference_mode()` as well. Re-run gave identical numbers for the first condition.
 
+
+## 2026-11-30: Go2 deploy controller build (/s3-build-deploy), fixes recorded in the build files
+- What I was doing: building unitree_rl_lab's Go2 controller (`deploy/robots/go2`), unitree_sdk2 and unitree_mujoco on the workstation
+  (`scripts/setup_deploy.sh`). The failing logs of that first build were not kept; the error lines below are the ones quoted in the
+  fixes (`deploy/go2/CMakeLists.txt`, `scripts/setup_deploy.sh`).
+- Error 1: `No rule to make target .../thirdparty/onnxruntime-linux-x64-1.22.0/lib/libonnxruntime.so`. Cause: the repo ships only
+  `libonnxruntime.so.1.22.0` (+ `.so.1`), the upstream CMakeLists links the unversioned name. Fix: our own `deploy/go2/CMakeLists.txt`
+  builds the unchanged upstream sources and links the versioned file.
+- Error 2: unitree_mujoco `jstest.cc` misses `#include <cstdint>` (fails with gcc >= 13; gcc 15 here). Fix: build with
+  `-DCMAKE_CXX_FLAGS="-include cstdint"` instead of editing upstream.
+- Error 3: apt `403 Forbidden` from the local Ubuntu mirror on single files. Fix: `setup_deploy.sh` retries with `--fix-missing`.
+- Also: `config.yaml` copied to `deploy/go2/config/` with `policy_dir: policy` (upstream points at unitree's own log folder).
+- Result: `experiments/deploy_smoke/setup_deploy.log` ends with `ALL OK`.
+
+## 2026-11-30: controller must run on the Go2 itself (aarch64) - onnxruntime aarch64 download 404
+- What I was doing: Daham said the controller runs on the robot, not a laptop. The bundled onnxruntime is linux-x64 only.
+- Error (exact line): `curl: (22) The requested URL returned error: 404` for
+  `https://github.com/microsoft/onnxruntime/releases/download/v1.22.0/onnxruntime-linux-aarch64-1.22.0.tgz`
+  (the whole `microsoft/onnxruntime` GitHub repo returned 404 / "Could not resolve to a Repository").
+- Fix: took `runtimes/linux-arm64/native/libonnxruntime.so` from Microsoft's official NuGet package `Microsoft.ML.OnnxRuntime` 1.22.0
+  (api.nuget.org). Checked: the same package's linux-x64 library is byte-identical (sha256 3da6146e...) to the x64 library unitree_rl_lab
+  ships. Folder `external/onnxruntime-linux-aarch64-1.22.0/` with `SOURCE.txt` (hashes). Needs glibc >= 2.27.
+
+## 2026-11-30: arm64 emulation for the robot build
+- What I was doing: building the aarch64 bundle in an arm64 Ubuntu 20.04 docker container.
+- Error (exact line): `exec /usr/bin/bash: exec format error` (no binfmt for arm64), then `apt-get install qemu-user-binfmt` failed with
+  `403 Forbidden` (local mirror).
+- Fix: `docker run --privileged --rm tonistiigi/binfmt --install arm64` (registers qemu-aarch64; lasts until reboot;
+  `scripts/build_robot_bundle.sh` does it when needed).
+- Then inside the container: `Failed to fetch http://ports.ubuntu.com/ubuntu-ports/dists/focal/InRelease 403 Forbidden` (intermittent; the
+  same URL gave 200 from the host a minute later). Fix: container apt switched to https with the host CA bundle mounted and 8 retries.
+
+## 2026-11-30: sim-to-sim needs our own MuJoCo folder, flat scene and a virtual gamepad
+- What I was doing: running the real `go2_ctrl` against unitree_mujoco through all states (`/s3-sim2sim`).
+- Problems (no error lines): (1) the controller only changes state from remote buttons and takes velocity only from the sticks; no
+  physical gamepad here, and `/dev/input/js0` is already another input device; (2) unitree_mujoco reads `config.yaml` next to its binary
+  (editing it = editing upstream); (3) its go2 `scene.xml` has boxes/stairs at x = 1.2-3.2 m, in the walking path; (4) unitree_mujoco
+  replaces MuJoCo's key handler, so the camera cannot be switched to follow the robot; (5) xdotool not installable (mirror 403).
+- Fix: `tools/sim2sim.py`: virtual Xbox pad via uinput (python-evdev; joydev numbers it exactly like unitree_mujoco's XBoxJoystick),
+  a copy of the simulator binary in `deploy/sim2sim/bin/` reading our `deploy/sim2sim/config.yaml`, a generated flat scene, a private
+  Xvfb. Videos: `tools/sim2sim_analyze.py` re-renders each phase with a chase camera from the logged MuJoCo state
+  (`go2_sim_monitor`, 100 Hz). The Xvfb screen capture of the MuJoCo window stayed black (software GL), kept as
+  `results/sim2sim_run1_synclogger/gui_session.mp4`.
+- Also my error: the "another go2_ctrl is running" check (`pgrep -f`) matched its own shell command line; changed to `pgrep -x`.
+
+## 2026-11-30: policy loop stalls of 154 ms and 97 ms in the first sim-to-sim run
+- What I was doing: first sim-to-sim run with the first version of the CSV logger.
+- Error (exact line): none; controller log `period_ms` 154.04 at t = 68.21 s and 96.55 at t = 73.22 s, each followed by 4-7 steps of
+  ~0.03 ms (the upstream loop catches up because `sleep_until` keeps the old schedule).
+- Cause: not proven. Inference is 0.03 ms. Candidate: my logger wrote the file with stdio inside the policy thread (`write()` every ~4 rows).
+- Fix: logger rewritten: the policy thread only formats the row (log_ms column, ~0.01 ms); a writer thread writes every 200 ms.
+  Re-run: 4431 steps, period max 21.9 ms, std 0.06 ms, 0 periods > 25 ms. First run kept: `results/sim2sim_run1_synclogger/`.
+
+## 2026-11-30: MuJoCo tracks ~25 % slower than commanded (not a deploy bug)
+- What I was doing: sim-to-sim analysis.
+- Error (exact line): none; MuJoCo measured vx 0.37 / 0.84 / -0.35 for commands 0.5 / 1.0 / -0.5, vy 0.17 for 0.3, wz 0.45 for 0.8
+  (Isaac Lab eval of the same policy: RMSE 0.04-0.07 m/s, 0.07 rad/s).
+- Checked: commands reach the controller exactly (CSV `cmd_*` = 0.5 / 1.0 / ...); MuJoCo runs in real time (distance / wall time = velocity
+  sensor, factor 1.00); golden test passes, so it is not the controller. No falls, tilt < 3 deg, loop 50 Hz.
+- Diagnostic: unitree_mujoco's go2.xml adds joint frictionloss 0.2, damping 0.1, armature 0.01 (training: friction 0.01). With these set to 0
+  (`--mj_joint`, `results/sim2sim_diag_no_joint_friction/`): walk 1.0 -> 0.90 m/s, turn -> 0.51 rad/s. Only part of the gap; the rest is the
+  MuJoCo vs PhysX contact/actuator model. Nothing changed in training or deploy settings. Expect slower-than-commanded on the robot too.
+
+## 2026-11-30: reportlab install upgraded Pillow in env_isaaclab (my error, reverted)
+- What I was doing: `pip install reportlab` for the printable sheets.
+- Error (exact line): `isaaclab 0.54.4 requires pillow==11.3.0, but you have pillow 13.0.0 which is incompatible.`
+- Fix: `pip install pillow==11.3.0` straight away; reportlab works for text/tables without the newer Pillow (it only declares >=13).
+  Other packages added to env_isaaclab on 30 Nov (no pinned package changed): evdev 2.0.0, onnxruntime 1.22.0 (+coloredlogs, humanfriendly,
+  flatbuffers), mujoco 3.3.6 (+etils, glfw, pyopengl), reportlab 5.1.2. (psutil/typing_extensions pin warnings date from July, not from today.)
+
+## 2026-12-01: aarch64 bundle aborts at start-up under emulation (qemu-user), not a bundle bug
+- What I was doing: testing `dist/go2_robot_bundle_aarch64` in a clean arm64 Ubuntu 20.04 container (qemu-user on the x86 workstation).
+- Error (exact line): `/opt/rh/gcc-toolset-14/root/usr/include/c++/14/bits/stl_vector.h:1130: ... operator[](size_type) [with _Tp = unsigned int ...]: Assertion '__n < this->size()' failed.`
+  then `qemu: uncaught target signal 5 (Trace/breakpoint trap) - core dumped`; the process then hangs (0 % CPU, `timeout` cannot kill it; `docker kill` does).
+- Cause: onnxruntime 1.22 `CPUIDInfo::ArmLinuxInit` (cpuid_info.cc) sizes `core_uarchs_` by cpuinfo's core count and indexes it by
+  each processor's Linux CPU id. qemu-user passes the HOST's /sys/devices/system/cpu (i9-14900K, SMT, 32 CPU ids) -> id > core count.
+  Hiding the topology gives `Error in cpuinfo: failed to parse the list of possible processors` instead.
+- Fix (test only): bind-mount an Orin-like topology (8 cores, no SMT, ids 0-7) over /sys/devices/system/cpu and /proc/cpuinfo in the test
+  container: `go2_ctrl --version` then runs (rc 0). `scripts/build_robot_bundle.sh` does this in its test step. A Jetson Orin has no SMT
+  and contiguous core ids, so the real robot does not hit this; `selftest/selftest.sh` on the robot is the real check.
+- Also found my bug: `selftest.sh` used its own folder as the bundle root (`/b/selftest/bin/...: No such file or directory`) and its
+  library check passed for a missing binary. Fixed (root = parent folder; missing binary = FAIL).

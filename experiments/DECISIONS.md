@@ -32,9 +32,17 @@ Daham decides; Claude Code proposes and records.
 | 2026-11-27 | Eval settings for `tools/eval.py`: training config of each task with fixed commands, flat plane, env seed 0, noise and friction/mass randomisation kept, 1 s warm-up excluded, fall = base contact or tilt > 0.8 rad for both tasks, one shared push term (±0.5 m/s every 5–10 s) | Claude Code | Same conditions for every policy; the built-in task only terminates on base contact and has no push term, so both get the same definitions | tools/eval.py docstring, each run's eval_cmd.txt |
 | 2026-11-27 | 3,000 iterations is enough; no extended training | Daham | Reward plateau (29.33 at it. 1500, 30.01 at 2000, 30.39 at 3000) and eval: lin. RMSE 0.051 m/s at 0.5, 0.067 m/s at 1.0, 0 falls | results/own_flat/summary.md, results/eval_summary.md |
 | 2026-11-27 | **Deploy seed 44**: `experiments/own_flat_seed44_20261127-1505`, `model_2999.pt` (its `params/deploy.yaml`) | Daham | Best own seed by the eval ranking (0 falls, lowest mean lin. RMSE 0.0480 m/s; yaw and power equal to the others) | results/eval_summary.md |
+| 2026-11-30 | Remaining Sprint 3 pre-robot work (deploy notes, checklist rows 1-7, logging, sheets) done tonight before the WSO2 visit | Daham ("go ahead, do all of it tonight") | Robot visit next day | this entry's files |
+| 2026-11-30 | **Controller runs on the Go2's onboard computer**, not on a laptop | Daham ("this will run on the robot") | His call; laptop only for ssh | deploy/go2/README_ROBOT.md, scripts/build_robot_bundle.sh |
+| 2026-11-30 | Robot binary built as a self-contained aarch64 bundle in an emulated arm64 Ubuntu 20.04 container, not compiled on the robot | Claude Code | No internet/apt/compilers needed on the robot; same glibc (2.31) as JetPack 5; tested in a clean container | dist/, deploy_notes.md |
+| 2026-11-30 | onnxruntime 1.22.0 aarch64 taken from Microsoft's NuGet package (GitHub release 404) | Claude Code | Same version as the x64 build; provenance checked (x64 lib in the package byte-identical to unitree's) | external/onnxruntime-linux-aarch64-1.22.0/SOURCE.txt |
+| 2026-11-30 | CSV logging added by shadowing `FSM/State_RLBase.h` (our copy in deploy/go2/include), writer thread for disk I/O; diff not shown before building | Claude Code (covered by "do all of it tonight"; /s3-logging normally waits for diff approval) | Upstream files stay unchanged; policy loop never blocks on the disk. Diff: deploy/go2/logging.diff, for Daham to review | deploy/go2/include/ |
+| 2026-11-30 | Sim-to-sim on a flat copy of unitree_mujoco's go2 scene, commands through a virtual gamepad, clips re-rendered from logged state | Claude Code | Upstream scene has obstacles in the walking path; same input path as the real remote; GUI cannot follow the robot | tools/sim2sim.py, results/sim2sim/ |
+| 2026-11-30 | MuJoCo speed gap (~25 % slow, turning ~45 %) accepted for the first robot test, no retraining | Claude Code proposes; **Daham to confirm** | Stable (no fall, tilt < 3 deg); not a deploy bug (golden + timing + command checks pass) | results/sim2sim/sim2sim_metrics.md, NOTES.md |
 
 ## Open decisions
 
 | Needed by | Decision | Options / recommendation |
 | --- | --- | --- |
-| before /s3-build-deploy | Deploy machine (Ubuntu laptop vs Go2 onboard computer) | Depends on WSO2's answer |
+| before the robot test | Push the Sprint 3 commit to GitHub? | Committed locally only |
+| after the first robot session | Fix the upstream catch-up behaviour after a late policy step / per-joint gain mapping? | Only if robot logs show late steps; both need a controller change (ask first) |
