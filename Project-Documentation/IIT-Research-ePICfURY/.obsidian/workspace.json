@@ -55,12 +55,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Nvidia Isaac Sim Learning Progress/Chapter 3 - Anatomy of an Environment Configuration.md",
+                "file": "Project Research/MORL_Go2_Research_Review.md",
                 "mode": "preview",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Chapter 3 - Anatomy of an Environment Configuration"
+              "title": "MORL_Go2_Research_Review"
             }
           }
         ],
@@ -233,10 +233,12 @@
   },
   "active": "d398d813085f99fc",
   "lastOpenFiles": [
+    "Nvidia Isaac Sim Learning Progress/Chapter 3 - Anatomy of an Environment Configuration.md",
+    "Project Research/MORL_Go2_Research_Review.md",
+    "Project Research",
     "Nvidia Isaac Sim Learning Progress/Chapter 2 - Project Scaffolding and Architectural Decisions.md",
     "Nvidia Isaac Sim Learning Progress/Chapter 1 - Environment Familiarization and Baseline Execution.md",
     "Nvidia Isaac Sim Learning Progress/Nvidia Isaac Sim Learning Progress.md",
-    "Nvidia Isaac Sim Learning Progress/Chapter 3 - Anatomy of an Environment Configuration.md",
     "Nvidia Isaac Sim Learning Progress",
     "2026-09-19.md",
     "Untitled.base",

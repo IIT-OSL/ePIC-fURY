@@ -1,0 +1,25 @@
+=====================================================================================
+ BEFORE PRESSING ENTER
+  - robot LYING DOWN or HANGING in the harness (go2_ctrl switches Unitree's motion
+    service off at start -> the robot goes limp if it was standing)
+  - remote in hand, area clear, second person ready
+ REMOTE
+  L2 + A   Passive -> FixStand (stands up over 2 s)
+  start    FixStand -> policy (sticks: left = vx / vy, right left-right = turn)
+  L2 + B   ANY STATE -> Passive (damping)          <== ABORT
+  automatic Passive: tilt > 57 deg (1.0 rad) or lost robot state
+ Per-step CSV log goes to logs/ in this folder (copy it back after the session).
+=====================================================================================
+Press Enter to start go2_ctrl on eth0 (Ctrl+C to cancel)  --- Unitree Robotics --- 
+     Go2 Controller 
+[2026-12-01 12:01:27.373] [info] Waiting for connection to robot...
+[2026-12-01 12:01:27.573] [info] Connected to robot.
+[2026-12-01 12:01:27.574] [info] Initializing State_Passive ...
+[2026-12-01 12:01:27.574] [info] Initializing State_FixStand ...
+[2026-12-01 12:01:27.574] [info] Initializing State_Velocity ...
+[2026-12-01 12:01:27.574] [info] Policy directory: /home/unitree/iit-research/go2_robot_bundle_aarch64/policy
+[2026-12-01 12:01:27.626] [info] FSM: Start Passive
+Press [L2 + A] to enter FixStand mode.
+And then press [Start] to start controlling the robot.
+[2026-12-01 12:01:30.673] [info] FSM: Change state from Passive to FixStand
+[2026-12-01 12:01:43.473] [info] FSM: Change state from FixStand to Passive

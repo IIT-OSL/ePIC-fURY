@@ -1,0 +1,36 @@
+=====================================================================================
+ BEFORE PRESSING ENTER
+  - robot LYING DOWN or HANGING in the harness (go2_ctrl switches Unitree's motion
+    service off at start -> the robot goes limp if it was standing)
+  - remote in hand, area clear, second person ready
+ REMOTE
+  L2 + A   Passive -> FixStand (stands up over 2 s)
+  start    FixStand -> policy (sticks: left = vx / vy, right left-right = turn)
+  L2 + B   ANY STATE -> Passive (damping)          <== ABORT
+  automatic Passive: tilt > 57 deg (1.0 rad) or lost robot state
+ Per-step CSV log goes to logs/ in this folder (copy it back after the session).
+=====================================================================================
+Press Enter to start go2_ctrl on eth0 (Ctrl+C to cancel)  --- Unitree Robotics --- 
+     Go2 Controller 
+[2026-12-01 11:52:28.577] [critical] The other process is using the lowcmd channel, please close it first.
+[2026-12-01 11:52:31.938] [info] Waiting for connection to robot...
+[2026-12-01 11:52:32.138] [info] Connected to robot.
+[2026-12-01 11:52:32.139] [info] Initializing State_Passive ...
+[2026-12-01 11:52:32.139] [info] Initializing State_FixStand ...
+[2026-12-01 11:52:32.139] [info] Initializing State_Velocity ...
+[2026-12-01 11:52:32.139] [info] Policy directory: /home/unitree/iit-research/go2_robot_bundle_aarch64/policy
+[2026-12-01 11:52:32.193] [info] FSM: Start Passive
+Press [L2 + A] to enter FixStand mode.
+And then press [Start] to start controlling the robot.
+[2026-12-01 11:52:44.723] [info] FSM: Change state from Passive to FixStand
+[2026-12-01 11:53:06.224] [info] FSM: Change state from FixStand to Passive
+[2026-12-01 11:53:16.784] [info] FSM: Change state from Passive to FixStand
+[2026-12-01 11:53:36.422] [info] FSM: Change state from FixStand to Velocity
+[2026-12-01 11:53:36.424] [info] CSV log: /home/unitree/iit-research/go2_robot_bundle_aarch64/logs/go2_ctrl_20261201-115336.csv
+[2026-12-01 11:53:45.425] [info] FSM: Change state from Velocity to Passive
+[2026-12-01 11:53:49.805] [info] FSM: Change state from Passive to FixStand
+[2026-12-01 11:54:02.763] [info] FSM: Change state from FixStand to Velocity
+[2026-12-01 11:54:27.785] [info] FSM: Change state from Velocity to Passive
+[2026-12-01 11:54:38.005] [info] FSM: Change state from Passive to FixStand
+[2026-12-01 11:54:48.825] [info] FSM: Change state from FixStand to Velocity
+[2026-12-01 11:57:16.748] [info] FSM: Change state from Velocity to Passive
